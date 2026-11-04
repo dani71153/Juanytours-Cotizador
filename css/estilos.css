@@ -161,17 +161,36 @@ body {
   margin-bottom: 14px;
 }
 
+/* El reparto del encabezado es explícito a propósito. Al imprimir en
+   compacto la hoja se reflowea al ancho del papel y el área útil baja
+   de 780px a ~670px: si los dos lados se dejan a "lo que ocupe su
+   contenido", el título (que es largo) se queda con todo y la columna
+   de datos de la empresa se estrangula hasta partir la dirección y el
+   teléfono en dos líneas. */
 .enc-izq {
   display: flex;
   align-items: flex-start;
   gap: 14px;
-  max-width: 55%;
+  flex: 1 1 auto;
+  max-width: 58%;
 }
 
+/* max-width: un logo apaisado (el de Juanytours mide 198px a 80px de
+   alto) se comía la mitad de la columna izquierda. */
 .doc-logo {
   height: 80px;
+  max-width: 140px;
   object-fit: contain;
   flex-shrink: 0;
+}
+
+/* min-width: es lo que impide que la columna se estrangule cuando el
+   título es largo. Sin esto la dirección y el teléfono se partían en
+   dos líneas al imprimir. Con esto, quien cede es el título —que
+   pasa a dos líneas sólo en el papel, donde hay menos ancho. */
+.doc-empresa-datos {
+  flex: 1 1 auto;
+  min-width: 185px;
 }
 
 .doc-empresa-datos p {
@@ -190,6 +209,7 @@ body {
 .enc-der {
   text-align: right;
   min-width: 220px;
+  flex: 0 1 auto;
 }
 
 .doc-numero-wrap {
@@ -1589,13 +1609,11 @@ body.vista-impresion #documento .td-seleccion { display: none !important; }
    precios, ni ITBIS, ni NCF, y sí un pie de
    entregado / recibido para firmar a mano.
 
-   Aparte de eso, ni el conduce ni las facturas
-   imprimen el bloque de cobro (páguese a, banco,
-   cuentas, método de pago): el conduce no cobra, y
-   en una factura ya emitida esos datos repiten el
-   encabezado. La cotización y la proforma sí lo
-   llevan, que es donde hace falta decir a dónde
-   pagar. Herrera queda fuera de esa regla porque
+   Sólo el conduce oculta el bloque de cobro
+   (páguese a, banco, cuentas, método de pago).
+   Las facturas, cotizaciones y proformas conservan
+   los datos necesarios para pagar. Herrera queda
+   fuera de esa regla porque
    ahí .seccion-pago es su pie de firmas.
 
    Las clases las pone cambiarTipoDoc() en el
@@ -1670,7 +1688,7 @@ body.vista-impresion .doc-conduce .laps-firma-espacio {
      · conduce — importes, totales, tasa, NCF (y en LAPS el número
        del comprobante, que va en el campo del número) y el pie de
        firmas propio de la plantilla, sustituido por el de entrega
-     · conduce y facturas — el bloque de cobro completo */
+     · conduce — el bloque de cobro completo */
 @media screen {
   .doc-conduce .th-monto,
   .doc-conduce .td-monto,

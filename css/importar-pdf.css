@@ -1,0 +1,115 @@
+/* Modal de recuperación de facturas; estilos limitados a este diálogo. */
+.pdf-importar {
+  --pdf-borde: #dce4ed;
+  color: #20364c;
+  background: #fff;
+  font: 13px/1.5 var(--fuente, Arial, sans-serif);
+  width: min(1040px, calc(100% - 48px));
+  max-width: none;
+  max-height: min(900px, calc(100dvh - 48px));
+  margin: auto;
+  padding: 0;
+  border: 1px solid #d5e0eb;
+  border-radius: 14px;
+  box-shadow: 0 24px 80px #102b4b33;
+  overflow: hidden;
+}
+.pdf-importar:not(.pdf-listo) { width: min(640px, calc(100% - 48px)); }
+.pdf-importar::backdrop { background: #132a46a6; }
+.pdf-importar form { display: flex; flex-direction: column; max-height: min(898px, calc(100dvh - 50px)); }
+.pdf-importar [hidden] { display: none !important; }
+.pdf-cabecera { display: flex; justify-content: space-between; gap: 20px; padding: 16px 28px 14px; border-bottom: 1px solid var(--pdf-borde); flex-shrink: 0; }
+.pdf-antetitulo { display: block; font-size: 11px; color: var(--azul); font-weight: 700; letter-spacing: .07em; text-transform: uppercase; margin-bottom: 3px; }
+.pdf-cabecera h2 { font-size: 23px; line-height: 1.3; letter-spacing: -.5px; color: #173754; }
+.pdf-cabecera p { margin-top: 5px; color: #627386; }
+.pdf-contenido { padding: 16px 28px 20px; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; min-height: 0; }
+.pdf-importar h3 { font-size: 14px; font-weight: 700; color: #203c58; }
+.pdf-importar button { border: 1px solid #cbd8e6; border-radius: 6px; padding: 8px 13px; background: #fff; color: #284965; font: 600 12px/1.4 var(--fuente, Arial, sans-serif); cursor: pointer; transition: background .15s, border-color .15s; }
+.pdf-importar button:hover:not(:disabled) { background: #edf4fb; border-color: #8caccb; }
+.pdf-importar button:active:not(:disabled) { transform: translateY(1px); }
+.pdf-importar button:disabled { cursor: not-allowed; opacity: .45; }
+.pdf-importar :is(button, input, select, textarea, summary, .pdf-tabla):focus-visible { outline: 3px solid #8bb9e6; outline-offset: 2px; }
+.pdf-importar .pdf-cerrar { width: 32px; height: 32px; padding: 0; flex-shrink: 0; font-size: 24px; line-height: 1; border-color: transparent; color: #687e93; }
+.pdf-archivo-fila { display: flex; gap: 14px; align-items: center; padding: 13px 16px; background: #f5f8fc; border: 1px dashed #b9ccdf; border-radius: 8px; }
+.pdf-selector-archivo { position: relative; flex-shrink: 0; overflow: hidden; padding: 8px 13px; border: 1px solid #aec6dc; background: #fff; border-radius: 6px; font-weight: 600; color: var(--azul); }
+.pdf-selector-archivo:focus-within { outline: 3px solid #8bb9e6; outline-offset: 2px; }
+.pdf-selector-archivo input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.pdf-archivo-info { min-width: 0; }
+.pdf-archivo-info strong { display: block; font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pdf-archivo-info span { display: block; font-size: 11px; color: #6a7e92; margin-top: 2px; }
+.pdf-estado { margin: 12px 0 0; padding: 10px 12px; background: #eff5fb; border-radius: 6px; color: #365b7d; font-size: 12px; }
+.pdf-estado:empty { display: none; }
+.pdf-listo .pdf-estado:not(.pdf-error) { display: none; }
+.pdf-estado.pdf-error { background: #fff1ef; color: #a43d32; }
+.pdf-listo .pdf-archivo-fila { padding: 8px 12px; }
+.pdf-datos { padding: 16px 0; border-bottom: 1px solid var(--pdf-borde); }
+.pdf-campos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px 16px; margin-top: 12px; }
+.pdf-campos label { display: flex; flex-direction: column; gap: 5px; font-size: 11px; font-weight: 600; color: #566b80; min-width: 0; grid-column: span 2; }
+.pdf-campos .pdf-campo-cliente { grid-column: span 3; }
+.pdf-campos .pdf-campo-moneda { grid-column: span 1; }
+.pdf-importar :is(.pdf-campos, .pdf-tabla) :is(input, select, textarea) { width: 100%; min-width: 0; padding: 9px 10px; border: 1px solid #ccd8e4; border-radius: 5px; background: #fff; color: #253e57; font: 13px/1.4 var(--fuente, Arial, sans-serif); }
+.pdf-importar :is(input, select, textarea):hover { border-color: #9eb7cf; }
+.pdf-campos :is(input, select) { height: 38px; }
+.pdf-servicios { padding-top: 16px; }
+.pdf-servicios-cabecera { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
+#pdf-cantidad { display: inline-block; font-size: 11px; font-weight: 600; color: #607b94; background: #edf2f7; border-radius: 4px; padding: 1px 7px; margin-left: 5px; vertical-align: middle; }
+.pdf-impuestos { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.pdf-impuestos > span { font-size: 11px; color: #6c7f90; margin-right: 4px; }
+.pdf-importar .pdf-impuestos button { padding: 6px 10px; color: var(--azul); }
+.pdf-importar .pdf-impuestos button[aria-pressed=true] { background: #e5effa; border-color: #7fa9d2; }
+.pdf-ayuda { font-size: 11px; line-height: 1.6; color: #6a7b8e; margin-top: 8px; }
+.pdf-tabla { overflow-x: auto; border: 1px solid var(--pdf-borde); border-radius: 7px; margin-top: 12px; }
+.pdf-tabla table { width: 100%; min-width: 620px; border-collapse: collapse; table-layout: fixed; }
+.pdf-col-descripcion { width: 46%; }
+.pdf-col-cantidad { width: 12%; }
+.pdf-col-precio { width: 18%; }
+.pdf-col-impuesto { width: 18%; }
+.pdf-col-quitar { width: 6%; }
+.pdf-tabla th { background: #f2f6fa; padding: 10px 12px; text-align: left; font-size: 11px; color: #597089; font-weight: 600; }
+.pdf-tabla td { padding: 8px 6px; border-top: 1px solid #e6edf4; vertical-align: middle; }
+.pdf-tabla td:first-child { padding-left: 12px; }
+.pdf-tabla td:last-child { padding-right: 10px; text-align: center; }
+.pdf-tabla tbody tr:hover { background: #f8fafc; }
+.pdf-tabla textarea { resize: vertical; min-height: 38px; height: 38px; display: block; }
+.pdf-tabla input[type=number] { text-align: right; font-variant-numeric: tabular-nums; padding-right: 6px; }
+.pdf-tabla .pdf-sin-impuesto { background: #fffaf0; border-color: #dec795; color: #8a662b; }
+.pdf-tabla button { padding: 0; height: 30px; width: 30px; font-size: 20px; color: #8191a0; border-color: transparent; }
+.pdf-tabla button:hover:not(:disabled) { color: #a43939; background: #fceeee; border-color: #ebcaca; }
+.pdf-servicios-pie { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; }
+#pdf-agregar { color: var(--azul); }
+#pdf-pendientes { font-size: 11px; color: #967039; text-align: right; }
+#pdf-pendientes.pdf-revisado { color: #39714f; }
+.pdf-referencia { margin-top: 14px; font-size: 11px; color: #5f758a; padding: 10px 12px; background: #f6f8fb; border-radius: 5px; }
+.pdf-texto-original { border-top: 1px solid var(--pdf-borde); margin-top: 20px; padding-top: 14px; }
+.pdf-texto-original summary { cursor: pointer; font-size: 12px; color: #496a89; width: fit-content; }
+.pdf-texto-original pre { margin-top: 12px; padding: 16px; background: #f4f7fa; border-radius: 5px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 11px; line-height: 1.7; max-height: 240px; overflow-y: auto; }
+.pdf-nota { max-width: 75ch; margin-top: 14px; }
+.pdf-acciones { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 16px 28px; border-top: 1px solid var(--pdf-borde); background: #f8fafc; flex-shrink: 0; }
+.pdf-resumen { min-width: 0; }
+.pdf-resumen > span { display: block; font-size: 10px; color: #6a7d90; font-weight: 600; }
+.pdf-resumen strong { display: block; font-size: 21px; color: #173e65; font-weight: 700; letter-spacing: -.3px; font-variant-numeric: tabular-nums; }
+.pdf-botones { display: flex; align-items: center; gap: 8px; }
+.pdf-importar .pdf-btn-principal { background: var(--azul, #0052a5); color: #fff; border-color: var(--azul, #0052a5); padding: 10px 16px; }
+.pdf-importar .pdf-btn-principal:hover:not(:disabled) { background: var(--azul-dark, #003a78); border-color: var(--azul-dark, #003a78); }
+.pdf-btn-principal span { margin-left: 12px; }
+.pdf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 650px) {
+  .pdf-importar, .pdf-importar:not(.pdf-listo) { width: calc(100% - 20px); max-height: calc(100dvh - 20px); border-radius: 10px; }
+  .pdf-importar form { max-height: calc(100dvh - 22px); }
+  .pdf-cabecera { padding: 18px; gap: 10px; }
+  .pdf-cabecera h2 { font-size: 20px; }
+  .pdf-cabecera p { font-size: 12px; }
+  .pdf-contenido { padding: 16px 18px 20px; }
+  .pdf-archivo-fila { gap: 10px; padding: 12px; flex-wrap: wrap; }
+  .pdf-archivo-info { flex: 1; min-width: 120px; }
+  .pdf-campos { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+  .pdf-campos label { grid-column: span 1; }
+  .pdf-campos .pdf-campo-empresa, .pdf-campos .pdf-campo-cliente { grid-column: span 2; }
+  .pdf-campo-cliente { grid-row: 2; }
+  .pdf-impuestos > span { display: none; }
+  .pdf-acciones { flex-wrap: wrap; padding: 12px 18px; gap: 10px; }
+  .pdf-resumen strong { font-size: 19px; }
+  .pdf-botones { margin-left: auto; }
+  .pdf-importar .pdf-botones button { font-size: 11px; padding: 9px 10px; }
+  .pdf-btn-principal span { margin-left: 3px; }
+}

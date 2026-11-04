@@ -4,10 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cotizador — Juanytours</title>
-  <link rel="stylesheet" href="css/estilos.css?v=53" />
+  <link rel="stylesheet" href="css/estilos.css?v=54" />
   <link rel="stylesheet" href="css/biblioteca.css?v=40" />
   <link rel="stylesheet" href="css/plantilla-laps.css?v=40" />
   <link rel="stylesheet" href="css/plantilla-hcl.css?v=40" />
+  <link rel="stylesheet" href="css/importar-pdf.css?v=1" />
 </head>
 <body>
 
@@ -65,6 +66,7 @@
         <span id="bib-contador" class="bib-contador">0 guardadas</span>
       </div>
       <div style="display:flex;gap:8px">
+        <button class="btn-bib btn-bib-importar" onclick="ImportarPDF.abrir()">&#x2191; Cargar factura PDF</button>
         <button class="btn-bib btn-bib-importar" onclick="importarRespaldoJSON()">&#x2191; Importar</button>
         <button class="btn-bib btn-bib-exportar" onclick="exportarRespaldoJSON()">&#x2B07; Respaldo</button>
       </div>
@@ -589,6 +591,7 @@
   <script src="js/formula.js?v=40"></script>
   <script src="js/plantilla.js?v=49"></script>
   <script src="js/abonos.js?v=52"></script>
-  <script src="js/app.js?v=49"></script>
+  <script src="js/app.js?v=50"></script>
+  <script src="js/importar-pdf.js?v=3"></script>
 </body>
 </html>

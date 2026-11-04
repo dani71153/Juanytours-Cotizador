@@ -4,6 +4,28 @@ Sistema de cotización web offline para Juanytours. Corre directamente en el nav
 
 ---
 
+## Recuperar facturas PDF
+
+En **Biblioteca → Cargar factura PDF**, selecciona un PDF generado por este
+programa. El lector extrae el número, cliente, fecha y servicios y muestra una
+pantalla de revisión. Corrige los datos que hagan falta y selecciona el impuesto
+de cada servicio (o usa **Todo exento** / **Todo gravado**). Compara el total calculado con
+el PDF original, pulsa **Abrir en el editor** y después **Guardar**.
+
+La importación crea un documento nuevo; no sobrescribe facturas existentes.
+Los precios en USD se convierten al almacenamiento en DOP usando la tasa revisada.
+El PDF no conserva las fórmulas ni permite conocer siempre el impuesto por fila;
+los datos y campos no detectados se deben completar en el editor. Las plantillas
+y los datos bancarios proceden del perfil de empresa seleccionado.
+
+El módulo `js/importar-pdf.js` usa una copia local de PDF.js (licencia en
+`vendor/pdfjs/LICENSE`); funciona sin conexión y al abrir `index.html` directamente.
+Los archivos se procesan en el navegador, sin enviarlos a un servicio externo.
+Admite PDFs con texto de hasta 30 MB y 100 páginas. Los escaneos sin texto requieren
+OCR previo y los archivos protegidos requieren una copia sin contraseña.
+
+Validación: `python tests/importar_pdf.py` (requiere Playwright y Chromium).
+
 ## Funciones a Futuro
 
 Ideas pendientes de implementar — agregar aquí antes de olvidar.

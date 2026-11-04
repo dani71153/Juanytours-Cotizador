@@ -2099,12 +2099,10 @@ function esConduce(tipoDoc) {
   return (tipoDoc || '') === 'CONDUCE';
 }
 
-// Documentos que no imprimen el bloque de cobro (páguese a, banco,
-// cuentas, método de pago). El conduce no cobra nada; y en una factura
-// ya emitida esos datos sólo repiten el encabezado — a dónde pagar hay
-// que decirlo en la cotización o la proforma, que es cuando el cliente
-// todavía no ha pagado. Ver .doc-sin-pago en css/estilos.css.
-const TIPOS_SIN_COBRO = ['CONDUCE', 'FACTURA', 'FACTURA DE CRÉDITO FISCAL'];
+// Sólo el conduce oculta el bloque de cobro: documenta una entrega.
+// Las facturas conservan banco, cuentas y método de pago para poder cobrarlas.
+// Esta lista también se utiliza en el HTML exportado.
+const TIPOS_SIN_COBRO = ['CONDUCE'];
 
 function aplicarModoDoc(tipoDoc) {
   const doc = document.getElementById('documento');
@@ -2302,6 +2300,25 @@ const MARGEN_V_MM = 14;   // margen vertical de cada hoja
 const MARGEN_H_MM = 16;   // margen lateral (padding de .pagina)
 const PAD_SUP_MM  = 3;    // aire bajo la franja azul de la 1ª hoja
 
+// Padding de .pagina al imprimir en ajuste compacto, en px CSS reales.
+// Es el calc(12mm + 20px) / calc(10mm + 24px) de
+// body:not(.impr-fiel) .pagina en css/estilos.css.
+const PAD_VER_COMPACTO_PX = () => _mmAPxReal(12) + 20;
+const PAD_LAT_COMPACTO_PX = () => _mmAPxReal(10) + 24;
+
+// La medición reproduce la caja del papel pero no el motor de
+// paginación, así que se queda corta por unos píxeles. El margen de
+// seguridad va a propósito hacia "se va a dos hojas": equivocarse por
+// ese lado sólo encoge un poco el área útil de un documento que igual
+// cabe en una; por el otro, la segunda hoja sale pegada al borde.
+const HOLGURA_HOJA_PX = 8;
+
+// mm → px CSS reales, los del papel al imprimir. Ojo con _mmAPx(),
+// que convierte a la escala de PANTALLA (860px = 210mm).
+function _mmAPxReal(mm) {
+  return mm * 96 / 25.4;
+}
+
 let _multiHoja = false;   // último cálculo de "no cabe en una hoja"
 
 function _mmAPx(mm) {
@@ -2333,6 +2350,18 @@ function _altoHojaPx(hoja, orientacion) {
 // ¿El contenido pasa de una hoja? Se mide con la tipografía de
 // impresión — la que aplica .vista-impresion — porque el ajuste
 // compacto reduce las fuentes y cabe bastante más.
+// ¿El documento se va a más de una hoja?
+//
+// La respuesta decide la regla @page: con una sola hoja va
+// margin:0 y el margen lo pone el padding de .pagina; con varias
+// hace falta margen por hoja, o la segunda sale pegada al borde.
+//
+// Medirlo bien exige medirlo con la caja que tendrá EN EL PAPEL, no
+// con la de pantalla. El ajuste compacto reflowea el documento al
+// ancho del papel (≈670px de contenido en A4 frente a los 780px de
+// pantalla): más estrecho, el texto ocupa más alto. Midiéndolo a
+// 860px un documento de 12 filas parecía caber en una hoja cuando
+// en el papel se iba a dos, y salía sin margen arriba.
 function _documentoNoCabe(pag) {
   // En el editor #documento es la propia .pagina; en el HTML
   // exportado la .pagina es otro elemento.
@@ -2340,18 +2369,44 @@ function _documentoNoCabe(pag) {
   if (!pag) return false;
 
   const { hoja, orientacion } = leerHoja();
+  const h       = HOJAS[hoja] || HOJAS[HOJA_DEFECTO];
+  const anchoMM = orientacion === 'landscape' ? h.alto  : h.ancho;
+  const altoMM  = orientacion === 'landscape' ? h.ancho : h.alto;
+
+  // Se mide con la tipografía de impresión, que es la que aplica
+  // .vista-impresion: el ajuste compacto reduce las fuentes.
   const body      = document.body;
   const yaEnVista = body.classList.contains('vista-impresion');
   if (!yaEnVista) body.classList.add('vista-impresion');
 
-  const cs        = getComputedStyle(pag);
-  const contenido = pag.scrollHeight
-                  - parseFloat(cs.paddingTop)
-                  - parseFloat(cs.paddingBottom);
+  const cs = getComputedStyle(pag);
+  let contenido, util;
+
+  if (leerEscalaImpresion() === 'fiel') {
+    // Fiel: la hoja impresa es la maqueta de pantalla encogida con
+    // zoom, así que se mide tal cual está y se compara contra el
+    // alto del papel en esa misma escala proporcional.
+    const padV = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    contenido  = pag.scrollHeight - padV;
+    util       = _altoHojaPx(hoja, orientacion) - padV;
+  } else {
+    // Compacto: se le da a .pagina la caja exacta del papel, se mide
+    // y se deja como estaba.
+    const padVer = PAD_VER_COMPACTO_PX();
+    const padLat = PAD_LAT_COMPACTO_PX();
+    const anchoPrevio  = pag.style.width;
+    const paddingPrevio = pag.style.padding;
+    pag.style.width   = _mmAPxReal(anchoMM) + 'px';
+    pag.style.padding = padVer + 'px ' + padLat + 'px';
+    contenido = pag.scrollHeight - 2 * padVer;
+    pag.style.width   = anchoPrevio;
+    pag.style.padding = paddingPrevio;
+    util = _mmAPxReal(altoMM) - 2 * padVer;
+  }
 
   if (!yaEnVista) body.classList.remove('vista-impresion');
 
-  return contenido > _altoHojaPx(hoja, orientacion) - 2 * _mmAPx(MARGEN_V_MM);
+  return contenido > util - HOLGURA_HOJA_PX;
 }
 
 // Se llama antes de imprimir (y antes de exportar): decide si el
@@ -3000,8 +3055,17 @@ async function exportarHTML() {
   // Paginación: el archivo es editable, así que si al agregar texto
   // pasa de una hoja hay que activar los márgenes por hoja (y al
   // revés). Misma lógica que prepararImpresion() en js/app.js.
-  var HOJA_ALTO=${_altoHojaPx(hoja.hoja, hoja.orientacion)};
-  var HOJA_MARGEN=${Math.round(_mmAPx(MARGEN_V_MM))};
+  // Caja que tendrá la hoja en el papel. Se mide con ELLA, no con la
+  // de pantalla: al reflowear a un ancho menor el texto ocupa más
+  // alto y si no, el documento parece caber en una hoja y la segunda
+  // sale sin margen (ver _documentoNoCabe en js/app.js).
+  var FIEL=${escala === 'fiel'};
+  var PAG_ANCHO=${_mmAPxReal(hoja.orientacion === 'landscape' ? HOJAS[hoja.hoja].alto : HOJAS[hoja.hoja].ancho).toFixed(1)};
+  var PAG_ALTO=${_mmAPxReal(hoja.orientacion === 'landscape' ? HOJAS[hoja.hoja].ancho : HOJAS[hoja.hoja].alto).toFixed(1)};
+  var PAD_VER=${PAD_VER_COMPACTO_PX().toFixed(1)};
+  var PAD_LAT=${PAD_LAT_COMPACTO_PX().toFixed(1)};
+  var ALTO_ESCALA=${_altoHojaPx(hoja.hoja, hoja.orientacion)};
+  var HOLGURA=${HOLGURA_HOJA_PX};
   var REGLA_UNA=${JSON.stringify(_reglaPagina(hoja.hoja, hoja.orientacion, false))};
   var REGLA_VARIAS=${JSON.stringify(_reglaPagina(hoja.hoja, hoja.orientacion, true))};
   window.addEventListener('beforeprint',function(){
@@ -3009,10 +3073,20 @@ async function exportarHTML() {
     if(!pag) return;
     var body=document.body, enVista=body.classList.contains('vista-impresion');
     if(!enVista) body.classList.add('vista-impresion');
-    var cs=getComputedStyle(pag);
-    var alto=pag.scrollHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+    var cs=getComputedStyle(pag), alto, util;
+    if(FIEL){
+      var padV=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom);
+      alto=pag.scrollHeight-padV; util=ALTO_ESCALA-padV;
+    } else {
+      var w0=pag.style.width, p0=pag.style.padding;
+      pag.style.width=PAG_ANCHO+'px';
+      pag.style.padding=PAD_VER+'px '+PAD_LAT+'px';
+      alto=pag.scrollHeight-2*PAD_VER;
+      pag.style.width=w0; pag.style.padding=p0;
+      util=PAG_ALTO-2*PAD_VER;
+    }
     if(!enVista) body.classList.remove('vista-impresion');
-    var multi=alto>HOJA_ALTO-2*HOJA_MARGEN;
+    var multi=alto>util-HOLGURA;
     body.classList.toggle('doc-multi-hoja',multi);
     var est=document.getElementById('estilo-hoja');
     if(!est){est=document.createElement('style');est.id='estilo-hoja';document.head.appendChild(est);}
